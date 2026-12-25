@@ -1,0 +1,58 @@
+# ============================================================================
+# Hysteria 2 服务端配置示例（install.sh 会自动生成 /etc/hysteria/config.yaml）
+# 这个文件只用于说明字段，不需要手动放到 VPS 上。
+# ============================================================================
+
+listen: :443
+
+# ---- 证书二选一 ----
+# A) 域名 + Let's Encrypt（HTTP-01，自动续期）
+acme:
+  domains:
+    - "hy2.example.com"
+  email: "you@example.com"
+  type: http
+  dir: /etc/hysteria/acme
+
+# B) 自签 / 已有证书（二选一，不能和 acme 同时出现）
+# tls:
+#   cert: /etc/hysteria/cert/cert.pem
+#   key: /etc/hysteria/cert/key.pem
+
+# ---- 单用户静态密码 ----
+auth:
+  type: password
+  password: "REPLACE_WITH_YOUR_PASSWORD"
+
+# ---- 可选：Salamander 混淆 ----
+# obfs:
+#   type: salamander
+#   salamander:
+#     password: "REPLACE_WITH_OBFS_PASSWORD"
+
+# ---- 伪装：非代理的 HTTP 请求会被反代到该站点 ----
+masquerade:
+  type: proxy
+  proxy:
+    url: "https://www.bing.com/"
+    rewriteHost: true
+
+quic:
+  initStreamReceiveWindow: 8388608
+  maxStreamReceiveWindow: 8388608
+  initConnReceiveWindow: 20971520
+  maxConnReceiveWindow: 20971520
+
+# ---- 拒绝代理流量访问本机 / 内网 / 云元数据 ----
+acl:
+  inline:
+    - reject(127.0.0.0/8)
+    - reject(10.0.0.0/8)
+    - reject(172.16.0.0/12)
+    - reject(192.168.0.0/16)
+    - reject(169.254.0.0/16)
+    - reject(100.64.0.0/10)
+    - reject(169.254.169.254/32)
+    - reject(::1/128)
+    - reject(fc00::/7)
+    - reject(fe80::/10)

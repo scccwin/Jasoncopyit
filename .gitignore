@@ -1,0 +1,7 @@
+# 本地生成/机密文件，不要提交
+*.pem
+*.key
+*.crt
+meta.env
+*.log
+.DS_Store
